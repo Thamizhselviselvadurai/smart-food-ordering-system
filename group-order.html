@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Group Order - FoodSmart</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">Food<span>Smart</span></a>
+            <button class="nav-toggle" onclick="document.querySelector('.nav-menu').classList.toggle('nav-open')">&#9776;</button>
+            <ul class="nav-menu">
+                <li><a href="index.html" class="nav-link" data-i18n="nav.home">Home</a></li>
+                <li><a href="restaurants.html" class="nav-link" data-i18n="nav.restaurants">Restaurants</a></li>
+                <li><a href="cart.html" class="nav-link" data-i18n="nav.cart">Cart</a></li>
+                <li><a href="orders.html" class="nav-link" data-i18n="nav.orders">My Orders</a></li>
+                <li><a href="booking.html" class="nav-link" data-i18n="nav.booking">Book Table</a></li>
+                <li><a href="group-order.html" class="nav-link active" data-i18n="nav.group">Group Order</a></li>
+            </ul>
+            <div class="nav-right">
+                <button class="lang-toggle" id="lang-toggle" onclick="toggleLanguage()">EN</button>
+                <a href="cart.html" class="cart-icon">&#128722;<span class="cart-badge" style="display:none">0</span></a>
+                <a href="profile.html" class="nav-link nav-user" style="display:none"><span class="nav-username">User</span></a>
+                <a href="#" class="nav-link nav-user" style="display:none" onclick="logout()" data-i18n="nav.logout">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="page-header">
+            <h1 data-i18n="group.title">Group Order</h1>
+        </div>
+
+        <!-- Create / Join Section -->
+        <div id="create-join-section" class="grid-2">
+            <!-- Create Group -->
+            <div class="card" style="padding:2rem;">
+                <h3 data-i18n="group.create">Create Group Order</h3>
+                <div class="form-group" style="margin-top:1rem;">
+                    <label data-i18n="booking.restaurant">Select Restaurant</label>
+                    <select id="group-restaurant" class="form-control" required>
+                        <option value="">-- Select --</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label data-i18n="group.name">Group Name</label>
+                    <input type="text" id="group-name" class="form-control" placeholder="e.g., Friday Lunch Gang">
+                </div>
+                <button class="btn btn-primary btn-block" onclick="createGroupOrder()">Create Group</button>
+                <div id="group-code-display"></div>
+            </div>
+
+            <!-- Join Group -->
+            <div class="card" style="padding:2rem;">
+                <h3 data-i18n="group.join">Join Group Order</h3>
+                <div class="form-group" style="margin-top:1rem;">
+                    <label data-i18n="group.code">Group Code</label>
+                    <input type="text" id="join-code" class="form-control" data-i18n="group.code.placeholder" placeholder="Enter group code" maxlength="10" style="text-transform:uppercase;">
+                </div>
+                <button class="btn btn-secondary btn-block" onclick="joinGroupOrder()">Join Group</button>
+            </div>
+        </div>
+
+        <!-- Active Group Order Panel -->
+        <div id="active-group-panel" style="display:none;">
+            <div class="card" style="padding:2rem;">
+                <div id="group-order-details"></div>
+
+                <!-- Add Items -->
+                <div style="margin-top:2rem;">
+                    <div id="group-menu-items"></div>
+                </div>
+
+                <!-- Split Bill -->
+                <div id="split-bill-display"></div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <p>&copy; 2024 FoodSmart. Smart Food Ordering System.</p>
+    </footer>
+
+    <script src="../js/app.js"></script>
+    <script src="../js/i18n.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/cart.js"></script>
+    <script src="../js/tracking.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            // Load restaurants for dropdown
+            const result = await apiCall('restaurants.php?action=get_all');
+            if (result.success) {
+                const select = document.getElementById('group-restaurant');
+                result.data.forEach(r => {
+                    select.innerHTML += `<option value="${r.restaurant_id}">${r.name}</option>`;
+                });
+            }
+
+            // Check if there's an active group order
+            const activeGroupId = localStorage.getItem('active_group_order');
+            if (activeGroupId) {
+                loadGroupOrder(activeGroupId);
+                loadGroupMenu();
+            }
+        });
+    </script>
+</body>
+</html>

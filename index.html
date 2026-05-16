@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FoodSmart - Smart Food Ordering</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">Food<span>Smart</span></a>
+            <button class="nav-toggle" onclick="document.querySelector('.nav-menu').classList.toggle('nav-open')">&#9776;</button>
+            <ul class="nav-menu">
+                <li><a href="index.html" class="nav-link active" data-i18n="nav.home">Home</a></li>
+                <li><a href="restaurants.html" class="nav-link" data-i18n="nav.restaurants">Restaurants</a></li>
+                <li><a href="cart.html" class="nav-link" data-i18n="nav.cart">Cart</a></li>
+                <li><a href="orders.html" class="nav-link" data-i18n="nav.orders">My Orders</a></li>
+                <li><a href="booking.html" class="nav-link" data-i18n="nav.booking">Book Table</a></li>
+                <li><a href="group-order.html" class="nav-link" data-i18n="nav.group">Group Order</a></li>
+            </ul>
+            <div class="nav-right">
+                <button class="lang-toggle" id="lang-toggle" onclick="toggleLanguage()">EN</button>
+                <a href="cart.html" class="cart-icon">&#128722;<span class="cart-badge" style="display:none">0</span></a>
+                <a href="login.html" class="nav-link nav-login" data-i18n="nav.login">Login</a>
+                <a href="profile.html" class="nav-link nav-user" style="display:none"><span class="nav-username">User</span></a>
+                <a href="#" class="nav-link nav-user" style="display:none" onclick="logout()" data-i18n="nav.logout">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <h1 data-i18n="home.hero.title">Smart Food Ordering, Personalized for You</h1>
+        <p data-i18n="home.hero.subtitle">AI-powered recommendations, mood-based suggestions & more</p>
+        <div class="hero-search">
+            <input type="text" id="hero-search-input" placeholder="Try: weight loss food, high protein, spicy vegetarian, cheap meals..." autocomplete="off">
+            <button id="hero-search-btn" onclick="smartSearch()">Search</button>
+        </div>
+        <div class="smart-search-hints">
+            <span>Try:</span>
+            <button class="hint-chip" onclick="quickSearch('weight loss food')">weight loss food</button>
+            <button class="hint-chip" onclick="quickSearch('high protein')">high protein</button>
+            <button class="hint-chip" onclick="quickSearch('cheap vegetarian')">cheap vegetarian</button>
+            <button class="hint-chip" onclick="quickSearch('spicy')">spicy</button>
+            <button class="hint-chip" onclick="quickSearch('healthy bowl')">healthy bowl</button>
+        </div>
+    </section>
+
+    <!-- Dynamic Search Results (hidden by default) -->
+    <div class="container" id="search-results-container" style="display:none;">
+        <div class="search-results-header">
+            <h2 id="search-results-title">Search Results</h2>
+            <button class="btn btn-outline btn-sm" onclick="closeSearchResults()">Clear Results</button>
+        </div>
+        <div id="search-health-tip"></div>
+        <div id="search-results-grid" class="food-results-grid"></div>
+    </div>
+
+    <div class="container">
+        <!-- AI Smart Suggestions -->
+        <section class="smart-section">
+            <h3 data-i18n="home.mood.title">How are you feeling?</h3>
+            <div class="mood-buttons">
+                <button class="mood-btn" onclick="getMoodSuggestions('happy')">
+                    <span class="mood-emoji">&#128522;</span>
+                    <span class="mood-text" data-i18n="mood.happy">Happy</span>
+                </button>
+                <button class="mood-btn" onclick="getMoodSuggestions('tired')">
+                    <span class="mood-emoji">&#128564;</span>
+                    <span class="mood-text" data-i18n="mood.tired">Tired</span>
+                </button>
+                <button class="mood-btn" onclick="getMoodSuggestions('stressed')">
+                    <span class="mood-emoji">&#128560;</span>
+                    <span class="mood-text" data-i18n="mood.stressed">Stressed</span>
+                </button>
+                <button class="mood-btn" onclick="getMoodSuggestions('sick')">
+                    <span class="mood-emoji">&#129298;</span>
+                    <span class="mood-text" data-i18n="mood.sick">Sick</span>
+                </button>
+                <button class="mood-btn" onclick="getMoodSuggestions('hungry')">
+                    <span class="mood-emoji">&#129316;</span>
+                    <span class="mood-text" data-i18n="mood.hungry">Hungry</span>
+                </button>
+            </div>
+        </section>
+
+        <section class="smart-section">
+            <h3 data-i18n="home.budget.title">Find meals in your budget</h3>
+            <div class="budget-input-row">
+                <input type="number" id="budget-input" class="form-control" data-i18n="home.budget.placeholder" placeholder="Enter your budget (&#8377;)" min="10">
+                <button class="btn btn-primary" onclick="getBudgetSuggestions(document.getElementById('budget-input').value)" data-i18n="home.budget.btn">Find Meals</button>
+            </div>
+        </section>
+
+        <section class="smart-section">
+            <h3 data-i18n="home.weather.title">Weather-based picks</h3>
+            <div class="weather-buttons">
+                <button class="weather-btn" onclick="getWeatherSuggestions('hot')">&#9728;&#65039; <span data-i18n="weather.hot">Hot</span></button>
+                <button class="weather-btn" onclick="getWeatherSuggestions('cold')">&#10052;&#65039; <span data-i18n="weather.cold">Cold</span></button>
+                <button class="weather-btn" onclick="getWeatherSuggestions('rainy')">&#127783;&#65039; <span data-i18n="weather.rainy">Rainy</span></button>
+            </div>
+        </section>
+
+        <section class="smart-section">
+            <h3 data-i18n="home.health.title">Health Mode</h3>
+            <div class="health-chips">
+                <button class="health-chip" onclick="getHealthModeSuggestions('weight_loss')" data-i18n="health.weight_loss">Weight Loss</button>
+                <button class="health-chip" onclick="getHealthModeSuggestions('gym_diet')" data-i18n="health.gym_diet">Gym Diet</button>
+                <button class="health-chip" onclick="getHealthModeSuggestions('sick_mode')" data-i18n="health.sick_mode">Sick Mode</button>
+                <button class="health-chip" onclick="getHealthModeSuggestions('diabetic_friendly')" data-i18n="health.diabetic">Diabetic Friendly</button>
+            </div>
+        </section>
+
+        <!-- AI Suggestions Display Area -->
+        <div id="ai-suggestions"></div>
+
+        <!-- Featured Restaurants -->
+        <section>
+            <h2 class="section-title" data-i18n="home.featured">Featured Restaurants</h2>
+            <div class="grid-3" id="featured-restaurants"></div>
+        </section>
+    </div>
+
+    <!-- Voice Assistant Button -->
+    <button class="voice-fab" id="voice-btn" onclick="toggleVoiceAssistant()" title="AI Food Assistant">&#127908;</button>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2024 FoodSmart. Smart Food Ordering System.</p>
+    </footer>
+
+    <script src="../js/app.js"></script>
+    <script src="../js/i18n.js"></script>
+    <script src="../js/ai.js"></script>
+    <script src="../js/voice.js"></script>
+    <script>
+        // Load featured restaurants
+        document.addEventListener('DOMContentLoaded', async () => {
+            const result = await apiCall('restaurants.php?action=get_all');
+            if (result.success && result.data) {
+                const container = document.getElementById('featured-restaurants');
+                container.innerHTML = result.data.map(r => `
+                    <div class="card restaurant-card">
+                        <div class="card-img">
+                            ${r.image_url
+                                ? `<img src="${r.image_url}" alt="${r.name}" onerror="this.parentElement.innerHTML='<div class=card-img-fallback>${r.name.charAt(0)}</div>'">`
+                                : `<div class="card-img-fallback">${r.name.charAt(0)}</div>`}
+                        </div>
+                        <div class="card-body">
+                            <h3>${r.name}</h3>
+                            <div class="card-meta">
+                                <span class="rating">${getStarRating(r.rating || 4)} ${r.rating || '4.0'}</span>
+                                <span class="cuisine-tag">${r.cuisine_type}</span>
+                                <span class="price-tag ${r.price_range}">${r.price_range}</span>
+                            </div>
+                            <p>${r.description || r.location}</p>
+                        </div>
+                        <div class="card-footer">
+                            <span class="crowd-badge ${getCrowdBadge(r.crowdiness_level || 'light').class}">${getCrowdBadge(r.crowdiness_level || 'light').text}</span>
+                            <a href="menu.html?id=${r.restaurant_id}" class="btn btn-primary btn-sm" data-i18n="restaurants.view_menu">View Menu</a>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        });
+
+        // Smart search - sends query to backend and shows dynamic results
+        async function smartSearch() {
+            const input = document.getElementById('hero-search-input');
+            const query = input.value.trim();
+            if (!query) {
+                showToast('Please type something to search', 'error');
+                return;
+            }
+
+            const btn = document.getElementById('hero-search-btn');
+            const resultsContainer = document.getElementById('search-results-container');
+            const resultsGrid = document.getElementById('search-results-grid');
+            const resultsTitle = document.getElementById('search-results-title');
+            const healthTip = document.getElementById('search-health-tip');
+
+            // Show loading
+            btn.textContent = 'Searching...';
+            btn.disabled = true;
+            resultsContainer.style.display = 'block';
+            resultsGrid.innerHTML = '<div class="search-loading"><div class="spinner"></div><p>Finding the best food for you...</p></div>';
+            resultsContainer.scrollIntoView({ behavior: 'smooth' });
+
+            const result = await apiCall(`ai_suggest.php?action=smart_search&q=${encodeURIComponent(query)}`);
+
+            btn.textContent = 'Search';
+            btn.disabled = false;
+
+            if (result.success && result.data) {
+                const data = result.data;
+                resultsTitle.textContent = data.description;
+
+                // Show health tip if available
+                if (data.health_tip) {
+                    healthTip.innerHTML = `<div class="health-tip-box">${data.health_tip}</div>`;
+                } else {
+                    healthTip.innerHTML = '';
+                }
+
+                if (data.items.length === 0) {
+                    resultsGrid.innerHTML = '<div class="no-results-box"><h3>No items found</h3><p>Try different keywords like "healthy", "pizza", "budget meals"</p></div>';
+                    return;
+                }
+
+                resultsGrid.innerHTML = data.items.map(item => `
+                    <div class="food-result-card">
+                        <div class="food-card-img">
+                            ${item.image_url ? `<img src="${item.image_url}" alt="${item.item_name}">` : `<span class="food-card-emoji">${getFoodEmoji(item.category)}</span>`}
+                        </div>
+                        <div class="food-card-body">
+                            <h4 class="food-card-name">${item.item_name}</h4>
+                            <p class="food-card-desc">${item.description || item.category}</p>
+                            <p class="food-card-restaurant">${item.restaurant_name || item.name || ''}</p>
+                            <div class="food-card-badges">
+                                ${item.calories ? `<span class="calorie-badge">${item.calories} cal</span>` : ''}
+                                ${item.health_category ? `<span class="health-badge health-${item.health_category}">${item.health_category}</span>` : ''}
+                                ${item.is_vegetarian ? '<span class="badge badge-veg">Veg</span>' : ''}
+                                ${item.is_spicy ? '<span class="badge badge-spicy">Spicy</span>' : ''}
+                            </div>
+                        </div>
+                        <div class="food-card-footer">
+                            <span class="food-card-price">${formatPrice(item.price)}</span>
+                            <button class="btn btn-primary btn-sm" onclick="addToCartFromSearch(${item.item_id}, ${item.restaurant_id})">Add to Cart</button>
+                        </div>
+                    </div>
+                `).join('');
+            } else {
+                resultsGrid.innerHTML = '<div class="no-results-box"><h3>Something went wrong</h3><p>Please try again</p></div>';
+            }
+        }
+
+        function quickSearch(term) {
+            document.getElementById('hero-search-input').value = term;
+            smartSearch();
+        }
+
+        function closeSearchResults() {
+            document.getElementById('search-results-container').style.display = 'none';
+            document.getElementById('hero-search-input').value = '';
+        }
+
+        function getFoodEmoji(category) {
+            const emojis = {
+                'Curry': '&#127835;', 'Pizza': '&#127829;', 'Burger': '&#127828;',
+                'Sushi': '&#127843;', 'Soup': '&#127858;', 'Bowl': '&#127869;',
+                'Beverage': '&#127864;', 'Starter': '&#127831;', 'Snack': '&#127839;',
+                'Side': '&#127839;', 'Main Course': '&#127858;'
+            };
+            return emojis[category] || '&#127860;';
+        }
+
+        async function addToCartFromSearch(itemId, restaurantId) {
+            if (!isLoggedIn()) {
+                showToast('Please login first to add items to cart', 'error');
+                return;
+            }
+            const result = await apiCall('cart.php?action=add', 'POST', { item_id: itemId, restaurant_id: restaurantId, quantity: 1 });
+            if (result.success) {
+                showToast('Added to cart!', 'success');
+                updateCartBadge();
+            } else {
+                showToast(result.message || 'Failed to add to cart', 'error');
+            }
+        }
+
+        // Enter key triggers search
+        document.getElementById('hero-search-input').addEventListener('keypress', e => {
+            if (e.key === 'Enter') smartSearch();
+        });
+    </script>
+</body>
+</html>

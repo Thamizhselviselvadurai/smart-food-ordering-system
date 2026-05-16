@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - FoodSmart</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">Food<span>Smart</span></a>
+            <button class="nav-toggle" onclick="document.querySelector('.nav-menu').classList.toggle('nav-open')">&#9776;</button>
+            <ul class="nav-menu">
+                <li><a href="index.html" class="nav-link" data-i18n="nav.home">Home</a></li>
+                <li><a href="restaurants.html" class="nav-link" data-i18n="nav.restaurants">Restaurants</a></li>
+                <li><a href="cart.html" class="nav-link" data-i18n="nav.cart">Cart</a></li>
+                <li><a href="orders.html" class="nav-link" data-i18n="nav.orders">My Orders</a></li>
+                <li><a href="booking.html" class="nav-link" data-i18n="nav.booking">Book Table</a></li>
+            </ul>
+            <div class="nav-right">
+                <button class="lang-toggle" id="lang-toggle" onclick="toggleLanguage()">EN</button>
+                <a href="cart.html" class="cart-icon">&#128722;<span class="cart-badge" style="display:none">0</span></a>
+                <a href="#" class="nav-link" onclick="logout()" data-i18n="nav.logout">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="page-header">
+            <h1 data-i18n="profile.title">My Profile</h1>
+        </div>
+
+        <div class="profile-grid">
+            <!-- Personal Info -->
+            <div class="profile-section">
+                <h3>Personal Information</h3>
+                <form onsubmit="updateProfile(event)">
+                    <div class="form-group">
+                        <label data-i18n="auth.register.fullname">Full Name</label>
+                        <input type="text" id="profile-name" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="auth.register.email">Email</label>
+                        <input type="email" id="profile-email" class="form-control" readonly style="background:#f5f5f5;">
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="auth.register.phone">Phone</label>
+                        <input type="tel" id="profile-phone" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="cart.address">Address</label>
+                        <textarea id="profile-address" class="form-control" rows="2"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="profile.language">Language Preference</label>
+                        <select id="profile-language" class="form-control">
+                            <option value="en">English</option>
+                            <option value="ta">Tamil</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block" data-i18n="profile.save">Save Changes</button>
+                </form>
+            </div>
+
+            <!-- Health Profile -->
+            <div class="profile-section">
+                <h3 data-i18n="profile.health">Health Profile</h3>
+                <form onsubmit="updateHealthProfile(event)">
+                    <div class="form-group">
+                        <label>Health Mode</label>
+                        <select id="health-mode" class="form-control">
+                            <option value="normal">Normal</option>
+                            <option value="weight_loss">Weight Loss</option>
+                            <option value="gym_diet">Gym Diet</option>
+                            <option value="sick_mode">Sick Mode</option>
+                            <option value="diabetic_friendly">Diabetic Friendly</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="profile.allergies">Allergies</label>
+                        <input type="text" id="health-allergies" class="form-control" placeholder="e.g., Peanuts, Dairy">
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="profile.dietary">Dietary Preferences</label>
+                        <input type="text" id="health-dietary" class="form-control" placeholder="e.g., Vegetarian, Low carb">
+                    </div>
+                    <button type="submit" class="btn btn-success btn-block">Update Health Profile</button>
+                </form>
+            </div>
+
+            <!-- AI Insights -->
+            <div class="profile-section">
+                <h3 data-i18n="profile.insights">AI Insights</h3>
+                <div id="eating-habits"></div>
+                <div id="personalized-suggestions" style="margin-top:1rem;"></div>
+            </div>
+
+            <!-- Smart Notifications -->
+            <div class="profile-section">
+                <h3 data-i18n="profile.notifications">Smart Notifications</h3>
+                <div id="notifications-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <p>&copy; 2024 FoodSmart. Smart Food Ordering System.</p>
+    </footer>
+
+    <script src="../js/app.js"></script>
+    <script src="../js/i18n.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/ai.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (!checkAuth()) return;
+
+            // Load user info
+            const userResult = await apiCall('auth.php?action=user_info');
+            if (userResult.success && userResult.data) {
+                const u = userResult.data;
+                document.getElementById('profile-name').value = u.full_name || '';
+                document.getElementById('profile-email').value = u.email || '';
+                document.getElementById('profile-phone').value = u.phone || '';
+                document.getElementById('profile-address').value = u.address || '';
+                document.getElementById('profile-language').value = u.preferred_language || 'en';
+            }
+
+            // Load health profile
+            const healthResult = await apiCall('health_profile.php?action=get');
+            if (healthResult.success && healthResult.data) {
+                const h = healthResult.data;
+                document.getElementById('health-mode').value = h.health_mode || 'normal';
+                document.getElementById('health-allergies').value = h.allergies || '';
+                document.getElementById('health-dietary').value = h.dietary_preferences || '';
+            }
+
+            // Load AI insights
+            getEatingHabitsAnalysis();
+            getPersonalizedSuggestions();
+
+            // Load notifications
+            loadNotifications();
+        });
+
+        async function updateProfile(e) {
+            e.preventDefault();
+            const lang = document.getElementById('profile-language').value;
+            const result = await apiCall('auth.php?action=update_profile', 'POST', {
+                full_name: document.getElementById('profile-name').value,
+                phone: document.getElementById('profile-phone').value,
+                address: document.getElementById('profile-address').value,
+                preferred_language: lang
+            });
+            if (result.success) {
+                showToast('Profile updated!', 'success');
+                setLanguage(lang);
+            } else {
+                showToast(result.message, 'error');
+            }
+        }
+
+        async function updateHealthProfile(e) {
+            e.preventDefault();
+            const result = await apiCall('health_profile.php?action=update', 'POST', {
+                health_mode: document.getElementById('health-mode').value,
+                allergies: document.getElementById('health-allergies').value,
+                dietary_preferences: document.getElementById('health-dietary').value
+            });
+            if (result.success) showToast('Health profile updated!', 'success');
+            else showToast(result.message, 'error');
+        }
+
+        async function loadNotifications() {
+            const result = await apiCall('notifications.php?action=get');
+            if (result.success && result.data) {
+                const container = document.getElementById('notifications-list');
+                container.innerHTML = result.data.map(n => `
+                    <div class="notification-card ${n.type}">
+                        <h4>${n.title}</h4>
+                        <p>${n.message}</p>
+                        ${n.data && n.data.item_id ? `<button class="btn btn-primary btn-sm" style="margin-top:0.5rem;" onclick="addToCart(${n.data.item_id}, ${n.data.restaurant_id})">Order Now</button>` : ''}
+                    </div>
+                `).join('');
+            }
+        }
+    </script>
+</body>
+</html>
